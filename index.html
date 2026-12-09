@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concertina Hero — Apprentissage Concertina English (Jack Baryton 30b)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>🪗 Concertina Hero</h1>
+      <span class="badge-model">English Baryton 30 boutons · G2–C5</span>
+    </div>
+
+    <div class="toolbar-group">
+      <select id="songSelect" title="Choisir un exercice ou un morceau"></select>
+
+      <div class="segmented" role="tablist">
+        <button id="tabLearn" class="active">🎮 Apprentissage</button>
+        <button id="tabScore">🎼 Partition</button>
+      </div>
+
+      <div class="segmented" title="Mode de défilement">
+        <button id="modeRhythm" class="active">Rythme</button>
+        <button id="modeWait">Attente</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="control-bar">
+    <button id="btnPlay" class="btn-primary">▶ Jouer</button>
+    <button id="btnRestart">⏮ Début</button>
+
+    <label class="ctrl-label">
+      Vitesse
+      <input id="speedRange" type="range" min="40" max="120" step="5" value="100">
+      <span id="speedVal">100%</span>
+    </label>
+
+    <button id="btnLoop" class="btn-toggle">🔁 Boucle A-B</button>
+    <span id="loopControls" class="loop-controls hidden">
+      De <select id="loopA"></select> à <select id="loopB"></select>
+    </span>
+
+    <label class="ctrl-label"><input id="chkSound" type="checkbox" checked> Son</label>
+    <label class="ctrl-label"><input id="chkMetro" type="checkbox"> Métronome</label>
+    <label class="ctrl-label"><input id="chkFingers" type="checkbox" checked> Doigtés</label>
+
+    <button id="btnNotation" title="Basculer entre Do Ré Mi et C D E">Do Ré Mi</button>
+    <button id="btnMic" class="btn-mic">🎤 Micro</button>
+  </section>
+
+  <section class="info-strip">
+    <div>
+      <span id="songDesc"></span>
+      <span id="modeHint" style="margin-left:10px;color:#cbd5e1"></span>
+    </div>
+
+    <div id="micPanel" class="mic-panel hidden">
+      <span id="micHeard">–</span>
+      <span id="micHz" style="font-size:0.78rem;color:#94a3b8"></span>
+      <div class="tuner-bar" title="Indicateur de justesse">
+        <div class="tuner-center"></div>
+        <div id="tunerNeedle"></div>
+      </div>
+      <div class="hud-stats">
+        <span id="hudScore">0/0 (100%)</span>
+        <span id="hudStreak">🔥 0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scène Apprentissage : Hexagone Gauche | Piste Guitar Hero | Hexagone Droite -->
+  <main id="learnStage" class="learn-stage">
+    <section class="hand-card">
+      <div class="hand-title left">◀ MAIN GAUCHE</div>
+      <div id="hexLeft" class="hex-wrap"></div>
+      <div class="finger-legend">Doigts : <b>1</b> Index (haut) · <b>2</b> Majeur · <b>3</b> Annulaire (bas)<br>Touchez un bouton pour l'écouter</div>
+    </section>
+
+    <section class="highway-wrap">
+      <canvas id="highwayCanvas"></canvas>
+    </section>
+
+    <section class="hand-card">
+      <div class="hand-title right">MAIN DROITE ▶</div>
+      <div id="hexRight" class="hex-wrap"></div>
+      <div class="finger-legend">Même note en poussant ou en tirant<br>Anneau rétrécissant = moment d'appuyer</div>
+    </section>
+  </main>
+
+  <!-- Scène Partition classique -->
+  <section id="scoreStage" class="score-stage hidden">
+    <div style="font-size:0.85rem;color:#94a3b8;margin-bottom:6px;text-align:center">
+      Cliquez sur n'importe quelle note pour déplacer la lecture. Bleu = Main Gauche · Orange = Main Droite.
+    </div>
+    <div id="scoreContainer"></div>
+  </section>
+
+  <footer class="progress-bar">
+    <span id="barIndicator">Mesure 1 / 1</span>
+    <input id="progressRange" type="range" min="0" max="10" step="0.05" value="0">
+    <span>Espace : Play/Pause · R : Début</span>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
