@@ -52,11 +52,16 @@ class ConcertinaApp {
     this.loopStartBar = 0;
     this.loopEndBar = 1;
 
+    // Empêcher la mise en veille (Screen Wake Lock API)
+    this.wakeEnabled = true;
+    this.wakeLock = null;
+
     this._populateSongSelect();
     this._bindEvents();
     this._bindMicCallbacks();
     this.loadSong("bluey");
     this._applyNotation();
+    this._updateWakeLock();
     this._loop(performance.now());
   }
 
@@ -111,6 +116,15 @@ class ConcertinaApp {
     $("chkFingers").addEventListener("change", (e) => {
       this.showFingers = e.target.checked;
       this.hands.setShowFingers(this.showFingers);
+    });
+    $("chkWake").addEventListener("change", (e) => {
+      this.wakeEnabled = e.target.checked;
+      this._updateWakeLock();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        this._updateWakeLock();
+      }
     });
     $("btnNotation").addEventListener("click", () => {
       this.notation = this.notation === "solfege" ? "english" : "solfege";
@@ -340,6 +354,7 @@ class ConcertinaApp {
       this.restart();
     }
     this.playing = true;
+    this._updateWakeLock();
     this.lastFrameTime = performance.now();
     this.lastMetroBeat = Math.floor(this.currentBeat) - 1;
     $("btnPlay").textContent = "⏸ Pause";
@@ -362,6 +377,7 @@ class ConcertinaApp {
     this.countdownText = "";
     $("btnPlay").textContent = "▶ Reprendre";
     $("btnPlay").classList.remove("playing");
+    this._updateWakeLock();
   }
 
   stop() {
@@ -371,6 +387,7 @@ class ConcertinaApp {
     this.waitingNote = null;
     $("btnPlay").textContent = "▶ Jouer";
     $("btnPlay").classList.remove("playing");
+    this._updateWakeLock();
   }
 
   restart() {
@@ -400,6 +417,7 @@ class ConcertinaApp {
       $("btnMic").textContent = "🎤 Micro";
       $("btnMic").classList.remove("active");
       $("micPanel").classList.add("hidden");
+      this._updateWakeLock();
       return;
     }
     try {
@@ -410,8 +428,43 @@ class ConcertinaApp {
       // Coupe le synthé en mode micro pour éviter l'auto-écoute
       $("chkSound").checked = false;
       this.audio.muted = true;
+      this._updateWakeLock();
     } catch (err) {
       alert(err.message);
+    }
+  }
+
+  async _updateWakeLock() {
+    const label = $("wakeLabel");
+    if (!("wakeLock" in navigator)) {
+      if (label) label.textContent = "☀️ Écran actif (non supporté)";
+      return;
+    }
+
+    const shouldKeepAwake = this.wakeEnabled;
+    // Quand la case « Écran actif » est cochée, on empêche la veille tant que la page est visible
+    if (shouldKeepAwake && document.visibilityState === "visible") {
+      if (!this.wakeLock) {
+        try {
+          this.wakeLock = await navigator.wakeLock.request("screen");
+          this.wakeLock.addEventListener("release", () => {
+            this.wakeLock = null;
+            if (label && !this.wakeEnabled) label.textContent = "☀️ Écran actif";
+          });
+          if (label) label.textContent = "☀️ Veille bloquée";
+        } catch (_e) {
+          // Peut échouer si appelé avant interaction ou économiseur de batterie actif
+          if (label) label.textContent = "☀️ Écran actif";
+        }
+      }
+    } else if (this.wakeLock) {
+      try {
+        await this.wakeLock.release();
+      } catch (_e) {}
+      this.wakeLock = null;
+      if (label) label.textContent = "☀️ Écran actif";
+    } else if (label) {
+      label.textContent = "☀️ Écran actif";
     }
   }
 
